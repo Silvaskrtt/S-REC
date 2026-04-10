@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>S-REC – Monitoramento de Resíduos Perigosos</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        hull: '#1a1d23',
+        panel: '#22262e',
+        surface: '#2a2f38',
+        border: '#353b45',
+        txt: '#d1d5db',
+        txtMuted: '#8b929e',
+        accent: '#3b82f6',
+        critical: '#ef4444',
+        warning: '#f59e0b',
+        safe: '#22c55e',
+      },
+      fontFamily: {
+        sans: ['IBM Plex Sans', 'sans-serif'],
+        mono: ['IBM Plex Mono', 'monospace'],
+      }
+    }
+  }
+}
+</script>
+  <style>
+  html, body { height: 100%; margin: 0; }
+  .scrollbar-thin::-webkit-scrollbar { width: 6px; }
+  .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+  .scrollbar-thin::-webkit-scrollbar-thumb { background: #353b45; border-radius: 3px; }
+</style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full bg-hull text-txt font-sans">
+  <div id="app" class="h-full w-full flex flex-col overflow-hidden"><!-- HEADER -->
+   <header class="flex-shrink-0 bg-panel border-b border-border px-5 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+     <div class="w-8 h-8 bg-accent rounded flex items-center justify-center"><i data-lucide="shield-alert" class="w-5 h-5 text-white"></i>
+     </div>
+     <div>
+      <h1 id="header-title" class="text-sm font-bold text-white leading-tight">S-REC – Monitoramento de Resíduos Perigosos</h1>
+      <p class="text-xs text-txtMuted">Sistema de Controle Ambiental</p>
+     </div>
+    </div>
+    <div class="flex items-center gap-3"><span id="live-clock" class="text-xs font-mono text-txtMuted"></span>
+     <div class="flex items-center gap-2 bg-surface px-3 py-1.5 rounded border border-border"><i data-lucide="user" class="w-4 h-4 text-txtMuted"></i>
+      <div>
+       <p class="text-xs font-medium text-white">Carlos Silva</p>
+       <p id="header-role" class="text-[10px] text-txtMuted">Gerente de Operações</p>
+      </div>
+     </div>
+    </div>
+   </header>
+   <div class="flex flex-1 overflow-hidden"><!-- SIDEBAR -->
+    <nav class="flex-shrink-0 w-48 bg-panel border-r border-border flex flex-col py-3"><button onclick="navigate('dashboard')" data-nav="dashboard" class="nav-btn active flex items-center gap-2.5 px-4 py-2.5 text-sm text-left transition-colors"> <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Painel </button> <button onclick="navigate('alerts')" data-nav="alerts" class="nav-btn flex items-center gap-2.5 px-4 py-2.5 text-sm text-left transition-colors"> <i data-lucide="bell" class="w-4 h-4"></i> Alertas <span id="alert-badge" class="ml-auto bg-critical text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">3</span> </button> <button onclick="navigate('history')" data-nav="history" class="nav-btn flex items-center gap-2.5 px-4 py-2.5 text-sm text-left transition-colors"> <i data-lucide="history" class="w-4 h-4"></i> Histórico </button>
+     <div class="mt-auto px-4 py-3 border-t border-border">
+      <div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-safe animate-pulse"></span> <span class="text-[10px] text-txtMuted">Sistema Online</span>
+      </div>
+     </div>
+    </nav><!-- MAIN CONTENT -->
+    <main class="flex-1 overflow-y-auto scrollbar-thin p-5"><!-- DASHBOARD VIEW -->
+     <div id="view-dashboard"><!-- Monitoring Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5"><!-- Temperature -->
+       <div class="bg-panel border border-border rounded-lg p-4">
+        <div class="flex items-center justify-between mb-3"><span class="text-xs text-txtMuted font-medium uppercase tracking-wide">Temperatura</span> <i data-lucide="thermometer" class="w-4 h-4 text-warning"></i>
+        </div>
+        <p id="card-temp" class="text-3xl font-bold text-white font-mono">72°C</p>
+        <div class="mt-2 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-warning"></span> <span class="text-xs text-warning font-medium">Acima do normal</span>
+        </div>
+        <div class="mt-3 w-full bg-surface rounded-full h-1.5">
+         <div class="bg-warning h-1.5 rounded-full" style="width:72%"></div>
+        </div>
+        <p class="text-[10px] text-txtMuted mt-1">Limite: 100°C</p>
+       </div><!-- Waste Level -->
+       <div class="bg-panel border border-border rounded-lg p-4">
+        <div class="flex items-center justify-between mb-3"><span class="text-xs text-txtMuted font-medium uppercase tracking-wide">Nível de Resíduos</span> <i data-lucide="flask-round" class="w-4 h-4 text-critical"></i>
+        </div>
+        <p id="card-level" class="text-3xl font-bold text-white font-mono">87%</p>
+        <div class="mt-2 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-critical"></span> <span class="text-xs text-critical font-medium">Nível crítico</span>
+        </div>
+        <div class="mt-3 w-full bg-surface rounded-full h-1.5">
+         <div class="bg-critical h-1.5 rounded-full" style="width:87%"></div>
+        </div>
+        <p class="text-[10px] text-txtMuted mt-1">Capacidade máx.: 100%</p>
+       </div><!-- Sensor Status -->
+       <div class="bg-panel border border-border rounded-lg p-4">
+        <div class="flex items-center justify-between mb-3"><span class="text-xs text-txtMuted font-medium uppercase tracking-wide">Status dos Sensores</span> <i data-lucide="radio" class="w-4 h-4 text-safe"></i>
+        </div>
+        <p class="text-3xl font-bold text-white font-mono">5<span class="text-lg text-txtMuted">/6</span></p>
+        <div class="mt-2 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-safe"></span> <span class="text-xs text-safe font-medium">Operacionais</span>
+        </div>
+        <div class="mt-3 flex gap-1.5"><span class="w-3 h-3 rounded bg-safe"></span> <span class="w-3 h-3 rounded bg-safe"></span> <span class="w-3 h-3 rounded bg-safe"></span> <span class="w-3 h-3 rounded bg-safe"></span> <span class="w-3 h-3 rounded bg-safe"></span> <span class="w-3 h-3 rounded bg-critical"></span>
+        </div>
+        <p class="text-[10px] text-txtMuted mt-1">1 sensor offline (S-006)</p>
+       </div>
+      </div><!-- Risk Level Indicator -->
+      <div class="bg-panel border border-border rounded-lg p-4 mb-5">
+       <div class="flex items-center justify-between">
+        <div>
+         <p class="text-xs text-txtMuted font-medium uppercase tracking-wide mb-1">Nível de Risco Atual</p>
+         <div class="flex items-center gap-3"><span id="risk-label" class="text-xl font-bold text-critical">CRÍTICO</span> <span class="text-xs text-txtMuted">Última atualização: <span id="risk-time" class="font-mono">--:--</span></span>
+         </div>
+        </div>
+        <div class="flex gap-1">
+         <div class="flex flex-col items-center gap-1 px-4 py-2 rounded bg-surface border border-border"><span class="w-4 h-4 rounded-full bg-safe"></span> <span class="text-[10px] text-txtMuted">Baixo</span>
+         </div>
+         <div class="flex flex-col items-center gap-1 px-4 py-2 rounded bg-surface border border-border"><span class="w-4 h-4 rounded-full bg-warning"></span> <span class="text-[10px] text-txtMuted">Médio</span>
+         </div>
+         <div class="flex flex-col items-center gap-1 px-4 py-2 rounded bg-surface border-2 border-critical"><span class="w-4 h-4 rounded-full bg-critical"></span> <span class="text-[10px] text-white font-medium">Crítico</span>
+         </div>
+        </div>
+       </div>
+      </div><!-- Sensor Data Table -->
+      <div class="bg-panel border border-border rounded-lg overflow-hidden">
+       <div class="px-4 py-3 border-b border-border flex items-center justify-between">
+        <h2 class="text-sm font-semibold text-white">Dados dos Sensores em Tempo Real</h2><span class="text-[10px] font-mono text-txtMuted">Atualização a cada 5s</span>
+       </div>
+       <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+         <thead>
+          <tr class="bg-surface text-txtMuted text-xs uppercase tracking-wide">
+           <th class="text-left px-4 py-2.5 font-medium">Sensor ID</th>
+           <th class="text-left px-4 py-2.5 font-medium">Localização</th>
+           <th class="text-left px-4 py-2.5 font-medium">Temperatura</th>
+           <th class="text-left px-4 py-2.5 font-medium">Nível</th>
+           <th class="text-left px-4 py-2.5 font-medium">Status</th>
+          </tr>
+         </thead>
+         <tbody id="sensor-table-body"></tbody>
+        </table>
+       </div>
+      </div>
+     </div><!-- ALERTS VIEW -->
+     <div id="view-alerts" class="hidden">
+      <div class="flex items-center justify-between mb-4">
+       <h2 class="text-lg font-bold text-white">Central de Alertas</h2>
+       <div class="flex gap-2"><button onclick="filterAlerts('all')" class="alert-filter-btn active text-xs px-3 py-1.5 rounded border border-border bg-surface">Todos</button> <button onclick="filterAlerts('active')" class="alert-filter-btn text-xs px-3 py-1.5 rounded border border-border bg-panel">Ativos</button> <button onclick="filterAlerts('resolved')" class="alert-filter-btn text-xs px-3 py-1.5 rounded border border-border bg-panel">Resolvidos</button>
+       </div>
+      </div>
+      <div class="bg-panel border border-border rounded-lg overflow-hidden">
+       <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+         <thead>
+          <tr class="bg-surface text-txtMuted text-xs uppercase tracking-wide">
+           <th class="text-left px-4 py-2.5 font-medium">ID</th>
+           <th class="text-left px-4 py-2.5 font-medium">Risco</th>
+           <th class="text-left px-4 py-2.5 font-medium">Mensagem</th>
+           <th class="text-left px-4 py-2.5 font-medium">Data/Hora</th>
+           <th class="text-left px-4 py-2.5 font-medium">Status</th>
+           <th class="text-left px-4 py-2.5 font-medium">Ação</th>
+          </tr>
+         </thead>
+         <tbody id="alerts-table-body"></tbody>
+        </table>
+       </div>
+      </div>
+     </div><!-- HISTORY VIEW -->
+     <div id="view-history" class="hidden">
+      <div class="flex items-center justify-between mb-4">
+       <h2 class="text-lg font-bold text-white">Histórico de Alertas e Ações</h2>
+      </div><!-- Filters -->
+      <div class="bg-panel border border-border rounded-lg p-4 mb-4">
+       <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+        <div><label for="filter-date-start" class="text-xs text-txtMuted block mb-1">Data Início</label> <input type="date" id="filter-date-start" class="w-full bg-surface border border-border rounded px-3 py-1.5 text-sm text-white">
+        </div>
+        <div><label for="filter-date-end" class="text-xs text-txtMuted block mb-1">Data Fim</label> <input type="date" id="filter-date-end" class="w-full bg-surface border border-border rounded px-3 py-1.5 text-sm text-white">
+        </div>
+        <div><label for="filter-risk" class="text-xs text-txtMuted block mb-1">Nível de Risco</label> <select id="filter-risk" class="w-full bg-surface border border-border rounded px-3 py-1.5 text-sm text-white"> <option value="all">Todos</option> <option value="critical">Crítico</option> <option value="warning">Médio</option> <option value="low">Baixo</option> </select>
+        </div>
+        <div><label for="filter-status" class="text-xs text-txtMuted block mb-1">Status</label> <select id="filter-status" class="w-full bg-surface border border-border rounded px-3 py-1.5 text-sm text-white"> <option value="all">Todos</option> <option value="resolved">Resolvido</option> <option value="active">Ativo</option> </select>
+        </div>
+       </div><button onclick="applyHistoryFilters()" class="mt-3 bg-accent hover:bg-blue-600 text-white text-xs font-medium px-4 py-2 rounded transition-colors"> Aplicar Filtros </button>
+      </div>
+      <div class="bg-panel border border-border rounded-lg overflow-hidden">
+       <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+         <thead>
+          <tr class="bg-surface text-txtMuted text-xs uppercase tracking-wide">
+           <th class="text-left px-4 py-2.5 font-medium">ID</th>
+           <th class="text-left px-4 py-2.5 font-medium">Risco</th>
+           <th class="text-left px-4 py-2.5 font-medium">Mensagem</th>
+           <th class="text-left px-4 py-2.5 font-medium">Data/Hora</th>
+           <th class="text-left px-4 py-2.5 font-medium">Status</th>
+           <th class="text-left px-4 py-2.5 font-medium">Ação Registrada</th>
+          </tr>
+         </thead>
+         <tbody id="history-table-body"></tbody>
+        </table>
+       </div>
+      </div>
+     </div>
+    </main>
+   </div>
+  </div><!-- ACTION MODAL -->
+  <div id="action-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center" style="background:rgba(0,0,0,0.6)">
+   <div class="bg-panel border border-border rounded-lg w-full max-w-md mx-4 shadow-2xl">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-border">
+     <h3 class="text-sm font-bold text-white">Registrar Ação</h3><button onclick="closeModal()" class="text-txtMuted hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+    <div class="p-5 space-y-4">
+     <p class="text-xs text-txtMuted">Alerta: <span id="modal-alert-id" class="text-white font-mono"></span></p>
+     <div><label for="action-desc" class="text-xs text-txtMuted block mb-1">Descrição da Ação *</label> <textarea id="action-desc" rows="3" class="w-full bg-surface border border-border rounded px-3 py-2 text-sm text-white resize-none" placeholder="Descreva a ação tomada..."></textarea>
+     </div>
+     <div><label for="action-user" class="text-xs text-txtMuted block mb-1">Responsável *</label> <input type="text" id="action-user" class="w-full bg-surface border border-border rounded px-3 py-2 text-sm text-white" placeholder="Nome do responsável">
+     </div>
+     <div><label for="action-date" class="text-xs text-txtMuted block mb-1">Data/Hora</label> <input type="text" id="action-date" class="w-full bg-surface border border-border rounded px-3 py-2 text-sm text-txtMuted cursor-not-allowed" readonly>
+     </div>
+     <div id="modal-error" class="hidden text-xs text-critical"></div>
+     <div id="modal-success" class="hidden text-xs text-safe"></div>
+    </div>
+    <div class="flex justify-end gap-2 px-5 py-4 border-t border-border"><button onclick="closeModal()" class="text-xs px-4 py-2 rounded border border-border text-txtMuted hover:text-white transition-colors">Cancelar</button> <button onclick="submitAction()" class="text-xs px-4 py-2 rounded bg-accent hover:bg-blue-600 text-white font-medium transition-colors">Registrar</button>
+    </div>
+   </div>
+  </div>
+  <script>
+// =================== DATA ===================
+const sensors = [
+  { id: 'S-001', location: 'Tanque A – Setor 1', temp: 72, level: 87, status: 'online' },
+  { id: 'S-002', location: 'Tanque B – Setor 1', temp: 58, level: 63, status: 'online' },
+  { id: 'S-003', location: 'Reservatório C – Setor 2', temp: 45, level: 41, status: 'online' },
+  { id: 'S-004', location: 'Bacia D – Setor 3', temp: 91, level: 95, status: 'online' },
+  { id: 'S-005', location: 'Depósito E – Setor 2', temp: 34, level: 22, status: 'online' },
+  { id: 'S-006', location: 'Tanque F – Setor 3', temp: null, level: null, status: 'offline' },
+];
+
+const alerts = [
+  { id: 'ALR-001', risk: 'critical', msg: 'Temperatura acima do limite no Tanque A', date: '2025-01-15 14:32', status: 'active', action: null },
+  { id: 'ALR-002', risk: 'critical', msg: 'Nível de resíduos crítico na Bacia D (95%)', date: '2025-01-15 14:28', status: 'active', action: null },
+  { id: 'ALR-003', risk: 'warning', msg: 'Sensor S-006 offline – sem comunicação', date: '2025-01-15 13:45', status: 'active', action: null },
+  { id: 'ALR-004', risk: 'warning', msg: 'Temperatura elevada no Tanque B', date: '2025-01-14 09:12', status: 'resolved', action: { desc: 'Resfriamento ativado manualmente', user: 'Ana Souza', date: '2025-01-14 09:30' } },
+  { id: 'ALR-005', risk: 'low', msg: 'Nível de resíduos normalizado no Reservatório C', date: '2025-01-13 16:00', status: 'resolved', action: { desc: 'Procedimento padrão de drenagem realizado', user: 'João Lima', date: '2025-01-13 16:15' } },
+  { id: 'ALR-006', risk: 'critical', msg: 'Vazamento detectado no Setor 3', date: '2025-01-12 08:05', status: 'resolved', action: { desc: 'Equipe de contenção acionada. Vazamento controlado.', user: 'Carlos Silva', date: '2025-01-12 08:22' } },
+];
+
+let currentAlertFilter = 'all';
+let currentModalAlertId = null;
+
+// =================== NAVIGATION ===================
+function navigate(view) {
+  document.getElementById('view-dashboard').classList.add('hidden');
+  document.getElementById('view-alerts').classList.add('hidden');
+  document.getElementById('view-history').classList.add('hidden');
+  document.getElementById('view-' + view).classList.remove('hidden');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('[data-nav="' + view + '"]').classList.add('active');
+  if (view === 'alerts') renderAlerts();
+  if (view === 'history') renderHistory();
+}
+
+// =================== SENSOR TABLE ===================
+function renderSensorTable() {
+  const tbody = document.getElementById('sensor-table-body');
+  tbody.innerHTML = sensors.map(s => {
+    const isOff = s.status === 'offline';
+    const tempColor = s.temp > 80 ? 'text-critical' : s.temp > 60 ? 'text-warning' : 'text-safe';
+    const levelColor = s.level > 80 ? 'text-critical' : s.level > 60 ? 'text-warning' : 'text-safe';
+    return `<tr class="border-t border-border hover:bg-surface/50 transition-colors">
+      <td class="px-4 py-2.5 font-mono text-xs text-white">${s.id}</td>
+      <td class="px-4 py-2.5 text-xs">${s.location}</td>
+      <td class="px-4 py-2.5 font-mono text-xs ${isOff ? 'text-txtMuted' : tempColor}">${isOff ? '—' : s.temp + '°C'}</td>
+      <td class="px-4 py-2.5 font-mono text-xs ${isOff ? 'text-txtMuted' : levelColor}">${isOff ? '—' : s.level + '%'}</td>
+      <td class="px-4 py-2.5 text-xs">
+        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium ${isOff ? 'bg-critical/10 text-critical' : 'bg-safe/10 text-safe'}">
+          <span class="w-1.5 h-1.5 rounded-full ${isOff ? 'bg-critical' : 'bg-safe'}"></span>
+          ${isOff ? 'Offline' : 'Online'}
+        </span>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// =================== ALERTS ===================
+function riskBadge(risk) {
+  const map = {
+    critical: { bg: 'bg-critical/10 text-critical', dot: 'bg-critical', label: 'Crítico' },
+    warning: { bg: 'bg-warning/10 text-warning', dot: 'bg-warning', label: 'Médio' },
+    low: { bg: 'bg-safe/10 text-safe', dot: 'bg-safe', label: 'Baixo' },
+  };
+  const r = map[risk];
+  return `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium ${r.bg}"><span class="w-1.5 h-1.5 rounded-full ${r.dot}"></span>${r.label}</span>`;
+}
+
+function statusBadge(status) {
+  return status === 'active'
+    ? '<span class="text-[10px] font-medium text-warning bg-warning/10 px-2 py-0.5 rounded-full">Ativo</span>'
+    : '<span class="text-[10px] font-medium text-safe bg-safe/10 px-2 py-0.5 rounded-full">Resolvido</span>';
+}
+
+function renderAlerts() {
+  const filtered = currentAlertFilter === 'all' ? alerts : alerts.filter(a => a.status === currentAlertFilter);
+  const tbody = document.getElementById('alerts-table-body');
+  tbody.innerHTML = filtered.map(a => `<tr class="border-t border-border hover:bg-surface/50 transition-colors">
+    <td class="px-4 py-2.5 font-mono text-xs text-white">${a.id}</td>
+    <td class="px-4 py-2.5">${riskBadge(a.risk)}</td>
+    <td class="px-4 py-2.5 text-xs">${a.msg}</td>
+    <td class="px-4 py-2.5 font-mono text-xs text-txtMuted">${a.date}</td>
+    <td class="px-4 py-2.5">${statusBadge(a.status)}</td>
+    <td class="px-4 py-2.5">${a.status === 'active'
+      ? `<button onclick="openModal('${a.id}')" class="text-[10px] font-medium bg-accent hover:bg-blue-600 text-white px-3 py-1 rounded transition-colors">Registrar Ação</button>`
+      : '<span class="text-[10px] text-txtMuted">—</span>'}</td>
+  </tr>`).join('');
+  document.getElementById('alert-badge').textContent = alerts.filter(a => a.status === 'active').length;
+}
+
+function filterAlerts(filter) {
+  currentAlertFilter = filter;
+  document.querySelectorAll('.alert-filter-btn').forEach(b => { b.classList.remove('active'); b.classList.remove('bg-surface'); b.classList.add('bg-panel'); });
+  event.target.classList.add('active'); event.target.classList.add('bg-surface'); event.target.classList.remove('bg-panel');
+  renderAlerts();
+}
+
+// =================== HISTORY ===================
+function renderHistory(filtered) {
+  const data = filtered || alerts;
+  const tbody = document.getElementById('history-table-body');
+  tbody.innerHTML = data.map(a => `<tr class="border-t border-border hover:bg-surface/50 transition-colors">
+    <td class="px-4 py-2.5 font-mono text-xs text-white">${a.id}</td>
+    <td class="px-4 py-2.5">${riskBadge(a.risk)}</td>
+    <td class="px-4 py-2.5 text-xs">${a.msg}</td>
+    <td class="px-4 py-2.5 font-mono text-xs text-txtMuted">${a.date}</td>
+    <td class="px-4 py-2.5">${statusBadge(a.status)}</td>
+    <td class="px-4 py-2.5 text-xs">${a.action ? `<span class="text-white">${a.action.desc}</span><br><span class="text-txtMuted text-[10px]">${a.action.user} – ${a.action.date}</span>` : '<span class="text-txtMuted">—</span>'}</td>
+  </tr>`).join('');
+}
+
+function applyHistoryFilters() {
+  const start = document.getElementById('filter-date-start').value;
+  const end = document.getElementById('filter-date-end').value;
+  const risk = document.getElementById('filter-risk').value;
+  const status = document.getElementById('filter-status').value;
+  let filtered = [...alerts];
+  if (start) filtered = filtered.filter(a => a.date >= start);
+  if (end) filtered = filtered.filter(a => a.date <= end + ' 23:59');
+  if (risk !== 'all') filtered = filtered.filter(a => a.risk === risk);
+  if (status !== 'all') filtered = filtered.filter(a => a.status === status);
+  renderHistory(filtered);
+}
+
+// =================== MODAL ===================
+function openModal(alertId) {
+  currentModalAlertId = alertId;
+  document.getElementById('modal-alert-id').textContent = alertId;
+  const now = new Date();
+  document.getElementById('action-date').value = now.toLocaleString('pt-BR');
+  document.getElementById('action-desc').value = '';
+  document.getElementById('action-user').value = '';
+  document.getElementById('modal-error').classList.add('hidden');
+  document.getElementById('modal-success').classList.add('hidden');
+  document.getElementById('action-modal').classList.remove('hidden');
+  lucide.createIcons();
+}
+
+function closeModal() {
+  document.getElementById('action-modal').classList.add('hidden');
+  currentModalAlertId = null;
+}
+
+function submitAction() {
+  const desc = document.getElementById('action-desc').value.trim();
+  const user = document.getElementById('action-user').value.trim();
+  const errEl = document.getElementById('modal-error');
+  const succEl = document.getElementById('modal-success');
+  errEl.classList.add('hidden');
+  succEl.classList.add('hidden');
+
+  if (!desc || !user) {
+    errEl.textContent = 'Preencha todos os campos obrigatórios.';
+    errEl.classList.remove('hidden');
+    return;
+  }
+
+  const alert = alerts.find(a => a.id === currentModalAlertId);
+  if (alert) {
+    alert.status = 'resolved';
+    alert.action = { desc, user, date: new Date().toLocaleString('pt-BR') };
+  }
+
+  succEl.textContent = 'Ação registrada com sucesso!';
+  succEl.classList.remove('hidden');
+  document.getElementById('alert-badge').textContent = alerts.filter(a => a.status === 'active').length;
+
+  setTimeout(() => { closeModal(); renderAlerts(); }, 1000);
+}
+
+// =================== CLOCK ===================
+function updateClock() {
+  const now = new Date();
+  document.getElementById('live-clock').textContent = now.toLocaleString('pt-BR', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+  document.getElementById('risk-time').textContent = now.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' });
+}
+
+// =================== SIMULATE SENSOR UPDATES ===================
+function simulateSensors() {
+  sensors.forEach(s => {
+    if (s.status === 'online') {
+      s.temp = Math.max(20, Math.min(99, s.temp + Math.round((Math.random() - 0.5) * 4)));
+      s.level = Math.max(5, Math.min(99, s.level + Math.round((Math.random() - 0.5) * 3)));
+    }
+  });
+  document.getElementById('card-temp').textContent = sensors[0].temp + '°C';
+  document.getElementById('card-level').textContent = sensors[0].level + '%';
+  renderSensorTable();
+}
+
+// =================== NAV STYLE ===================
+const style = document.createElement('style');
+style.textContent = `.nav-btn { color: #8b929e; } .nav-btn:hover { background: #2a2f38; color: #d1d5db; } .nav-btn.active { background: #2a2f38; color: #3b82f6; border-left: 2px solid #3b82f6; }`;
+document.head.appendChild(style);
+
+// =================== INIT ===================
+const defaultConfig = {
+  system_title: 'S-REC – Monitoramento de Resíduos Perigosos',
+  user_role: 'Gerente de Operações',
+  background_color: '#1a1d23',
+  panel_color: '#22262e',
+  text_color: '#d1d5db',
+  accent_color: '#3b82f6',
+  muted_color: '#8b929e',
+  font_family: 'IBM Plex Sans',
+  font_size: 14,
+};
+
+function applyConfig(config) {
+  document.getElementById('header-title').textContent = config.system_title || defaultConfig.system_title;
+  document.getElementById('header-role').textContent = config.user_role || defaultConfig.user_role;
+
+  const font = config.font_family || defaultConfig.font_family;
+  document.body.style.fontFamily = `${font}, sans-serif`;
+
+  const size = config.font_size || defaultConfig.font_size;
+  document.body.style.fontSize = size + 'px';
+
+  document.body.style.backgroundColor = config.background_color || defaultConfig.background_color;
+  document.body.style.color = config.text_color || defaultConfig.text_color;
+}
+
+window.elementSdk.init({
+  defaultConfig,
+  onConfigChange: async (config) => applyConfig(config),
+  mapToCapabilities: (config) => ({
+    recolorables: [
+      { get: () => config.background_color || defaultConfig.background_color, set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); } },
+      { get: () => config.panel_color || defaultConfig.panel_color, set: (v) => { config.panel_color = v; window.elementSdk.setConfig({ panel_color: v }); } },
+      { get: () => config.text_color || defaultConfig.text_color, set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+      { get: () => config.accent_color || defaultConfig.accent_color, set: (v) => { config.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); } },
+      { get: () => config.muted_color || defaultConfig.muted_color, set: (v) => { config.muted_color = v; window.elementSdk.setConfig({ muted_color: v }); } },
+    ],
+    borderables: [],
+    fontEditable: { get: () => config.font_family || defaultConfig.font_family, set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); } },
+    fontSizeable: { get: () => config.font_size || defaultConfig.font_size, set: (v) => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); } },
+  }),
+  mapToEditPanelValues: (config) => new Map([
+    ['system_title', config.system_title || defaultConfig.system_title],
+    ['user_role', config.user_role || defaultConfig.user_role],
+  ]),
+});
+
+renderSensorTable();
+updateClock();
+setInterval(updateClock, 1000);
+setInterval(simulateSensors, 5000);
+lucide.createIcons();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9ea3daa8f6ccf622',t:'MTc3NTg0NjE1NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
